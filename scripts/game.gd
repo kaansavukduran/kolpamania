@@ -1,12 +1,15 @@
 extends Control
 
 const CaseBook := preload("res://scripts/case_book.gd")
+const Duel := preload("res://scripts/duel.gd")
 const Progress := preload("res://scripts/progress.gd")
 const Style := preload("res://scripts/archive_style.gd")
 const ICON := preload("res://assets/icon.png")
 const DESK := preload("res://assets/archive-desk.webp")
 
 var cases: Array
+var duel_cases: Array
+var duel: Duel
 var progress := Progress.new()
 var case_index: int = 0
 var solo_score: int = 0
@@ -19,6 +22,7 @@ var hero_layout: BoxContainer
 func _ready() -> void:
 	theme = Style.create_theme()
 	cases = CaseBook.load_cases()
+	duel_cases = cases.filter(func(case_file: Dictionary) -> bool: return case_file.has("alternative"))
 	progress.load_from_disk()
 	_build_frame()
 	show_menu()
@@ -123,6 +127,7 @@ func _panel(parent: Container, fill: Color, stroke: Color, inset := 17) -> VBoxC
 
 
 func show_menu() -> void:
+	duel = null
 	_clear_screen()
 	var hero := _panel(screen, Style.PANEL, Style.PANEL_BORDER, 22)
 	hero_layout = BoxContainer.new()
@@ -153,33 +158,87 @@ func show_menu() -> void:
 	var start := _button(solo, "Soruşturmayı başlat", start_solo, true)
 	start.name = "StartSolo"
 
+	if duel_cases.size() >= Duel.ROUND_COUNT:
+		var versus := _panel(screen, Style.PANEL, Style.PANEL_BORDER)
+		_label(versus, "Yerel düello", 24, Style.PAPER, true)
+		_label(versus, "2 oyuncu  ·  6 tur  ·  Aynı cihaz", 17, Style.MUTED)
+		var start_versus := _button(versus, "Düelloyu başlat", start_duel)
+		start_versus.name = "StartDuel"
+
 
 func start_solo() -> void:
 	case_index = 0
 	solo_score = 0
+	cases.shuffle()
 	_show_case()
+
+
+func start_duel() -> void:
+	duel = Duel.new(duel_cases)
+	_show_duel_setup()
+
+
+func _show_duel_setup() -> void:
+	_clear_screen()
+	var case_file: Dictionary = duel.deck[duel.round_index]
+	_label(screen, "TUR %d / %d" % [duel.round_index + 1, Duel.ROUND_COUNT], 15, Style.AMBER)
+	_label(screen, "Oyuncu %d · Kolpacı" % (duel.liar + 1), 32, Style.PAPER, true)
+	_label(screen, "%s · %s" % [case_file.title, case_file.place], 19, Style.MUTED)
+	_label(screen, "Kanıtları oku. Avcıya göstereceğin iddiayı seç.", 21, Style.PAPER)
+	_show_clues(case_file)
+	_duel_option(case_file.claim, false)
+	_duel_option(case_file.alternative.claim, true)
+	_button(screen, "Ana menü", show_menu)
+
+
+func _duel_option(claim: String, alternative: bool) -> void:
+	var option := _panel(screen, Style.PANEL, Style.PANEL_BORDER)
+	_label(option, claim, 20, Style.PAPER)
+	var choose := _button(option, "Bu iddiayı kilitle", _lock_claim.bind(alternative), true)
+	choose.name = "AlternativeClaim" if alternative else "FirstClaim"
+
+
+func _lock_claim(alternative: bool) -> void:
+	duel.choose_alternative(alternative)
+	_show_handoff(
+		"Cihazı Oyuncu %d’ye ver" % (duel.hunter + 1),
+		"Bir sonraki ekranda seçilen iddiayı ve kanıtları yalnızca Avcı incelesin.",
+		_show_case
+	)
+
+
+func _show_handoff(title: String, hint: String, next_action: Callable) -> void:
+	_clear_screen()
+	_label(screen, "CİHAZ DEĞİŞİMİ", 15, Style.AMBER)
+	_label(screen, title, 35, Style.PAPER, true)
+	_label(screen, hint, 21, Style.MUTED)
+	var proceed := _button(screen, "Hazırım", next_action, true)
+	proceed.name = "AcceptHandoff"
+	proceed.grab_focus()
+
+
+func _active_case() -> Dictionary:
+	return duel.selected_case if duel != null else cases[case_index]
 
 
 func _show_case(selecting_clue := false) -> void:
 	_clear_screen()
-	var case_file: Dictionary = cases[case_index]
-	_label(screen, "%s   /   DOSYA %02d · %02d" % [
-		case_file.place.to_upper(), case_index + 1, cases.size()
-	], 15, Style.AMBER)
+	var case_file := _active_case()
+	if duel != null:
+		_label(screen, "TUR %02d · OYUNCU %d / KOLPA AVCISI" % [
+			duel.round_index + 1, duel.hunter + 1
+		], 15, Style.AMBER)
+	else:
+		_label(screen, "%s   /   DOSYA %02d · %02d" % [
+			case_file.place, case_index + 1, cases.size()
+		], 15, Style.AMBER)
 	_label(screen, case_file.title, 34, Style.PAPER, true)
 	var statement := _panel(screen, Style.PAPER, Style.AMBER)
 	_label(statement, "İDDİA", 15, Style.PAPER_INK)
 	_label(statement, case_file.claim, 22, Style.PAPER_INK)
 	_label(screen, "Çelişen kanıtı seç" if selecting_clue else "Kanıtlar", 22, Style.PAPER, true)
 
-	for index in case_file.clues.size():
-		var clue: Array = case_file.clues[index]
-		var card := _panel(screen, Style.PANEL, Style.PANEL_BORDER, 12)
-		_label(card, "%02d  %s" % [index + 1, clue[0]], 18, Style.AMBER)
-		_label(card, clue[1], 19, Style.PAPER)
-		if selecting_clue:
-			var select := _button(card, "%02d numaralı kanıtı seç" % (index + 1), _judge.bind(true, index), true)
-			select.name = "Clue%d" % index
+	_show_clues(case_file, selecting_clue)
 
 	if selecting_clue:
 		_button(screen, "Karara dön", _show_case)
@@ -196,19 +255,43 @@ func _show_case(selecting_clue := false) -> void:
 	_button(screen, "Ana menü", show_menu)
 
 
+func _show_clues(case_file: Dictionary, selecting_clue := false) -> void:
+	for index in case_file.clues.size():
+		var clue: Array = case_file.clues[index]
+		var card := _panel(screen, Style.PANEL, Style.PANEL_BORDER, 12)
+		_label(card, "%02d  %s" % [index + 1, clue[0]], 18, Style.AMBER)
+		_label(card, clue[1], 19, Style.PAPER)
+		if selecting_clue:
+			var select := _button(card, "%02d numaralı kanıtı seç" % (index + 1), _judge.bind(true, index), true)
+			select.name = "Clue%d" % index
+
+
 func _judge(accusation: bool, clue_index: int) -> void:
-	var case_file: Dictionary = cases[case_index]
+	var case_file := _active_case()
 	var correct := CaseBook.is_correct(case_file, accusation, clue_index)
-	if correct:
-		solo_score += 1
 	_clear_screen()
-	_label(screen, "DOSYA %02d · SONUÇ" % (case_index + 1), 15, Style.AMBER)
+	if duel != null:
+		duel.score_round(correct)
+		_label(screen, "TUR %02d · SONUÇ" % (duel.round_index + 1), 15, Style.AMBER)
+	else:
+		if correct:
+			solo_score += 1
+		_label(screen, "DOSYA %02d · SONUÇ" % (case_index + 1), 15, Style.AMBER)
 	_label(screen, "Doğru karar" if correct else "Karar hatalı", 34, Style.GREEN if correct else Style.CORAL, true)
 	var result := _panel(screen, Style.PAPER, Style.AMBER)
 	_label(result, "Tutarlı" if int(case_file.contradiction) == -1 else "Kolpa", 24, Style.PAPER_INK, true)
 	_label(result, case_file.explanation, 21, Style.PAPER_INK)
-	_label(screen, "Skor  %d / %d" % [solo_score, case_index + 1], 20, Style.MUTED)
-	var next_case := _button(screen, "Sıradaki vaka" if case_index + 1 < cases.size() else "Sonucu gör", _advance, true)
+	var caption: String
+	var next_action: Callable
+	if duel != null:
+		_label(screen, _duel_score(), 20, Style.MUTED)
+		caption = "Sıradaki tur" if duel.round_index + 1 < Duel.ROUND_COUNT else "Sonucu gör"
+		next_action = _advance_duel
+	else:
+		_label(screen, "Skor  %d / %d" % [solo_score, case_index + 1], 20, Style.MUTED)
+		caption = "Sıradaki vaka" if case_index + 1 < cases.size() else "Sonucu gör"
+		next_action = _advance
+	var next_case := _button(screen, caption, next_action, true)
 	next_case.name = "Advance"
 	next_case.grab_focus()
 
@@ -224,4 +307,24 @@ func _advance() -> void:
 	_label(screen, "%d / %d" % [solo_score, cases.size()], 52, Style.PAPER, true)
 	_label(screen, "En iyi skor  %d" % progress.best_solo, 21, Style.MUTED)
 	_button(screen, "Yeniden oyna", start_solo, true)
+	_button(screen, "Ana menü", show_menu)
+
+
+func _duel_score() -> String:
+	return "Oyuncu 1  %d  ·  %d  Oyuncu 2" % duel.scores
+
+
+func _advance_duel() -> void:
+	duel.round_index += 1
+	if duel.round_index < Duel.ROUND_COUNT:
+		_show_duel_setup()
+		return
+	_clear_screen()
+	_label(screen, "DÜELLO TAMAMLANDI", 16, Style.AMBER)
+	var winner := "Berabere"
+	if duel.scores[0] != duel.scores[1]:
+		winner = "Oyuncu %d kazandı" % (1 if duel.scores[0] > duel.scores[1] else 2)
+	_label(screen, winner, 39, Style.PAPER, true)
+	_label(screen, _duel_score(), 21, Style.MUTED)
+	_button(screen, "Yeni düello", start_duel, true)
 	_button(screen, "Ana menü", show_menu)

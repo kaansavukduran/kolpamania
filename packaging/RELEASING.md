@@ -21,7 +21,7 @@ Paketler ve `SHA256SUMS` dosyası `dist/release/` dizinine yazılır. APK günce
 
 Sürüm değişikliğini `main` ile birleştir ve Godot sürüm adıyla eşleşen `vX.Y.Z` etiketini gönder. `Game checks` oyun kurallarını ve Web derlemesini denetler. `Publish Kolpamania` etiketten paketleri derler, doğrulama özetleriyle Release’e yükler ve Web çıktısını Pages’e aktarır.
 
-GitHub Actions repo sırlarına `ANDROID_KEYSTORE_B64` (PKCS#12 dosyasının Base64 içeriği) ve `ANDROID_KEYSTORE_PASSWORD` eklenir. Anahtar dosyası ve parolası depo dışında yedeklenir. Bu sırlar bulunmadığında imzalı paketleri yerel olarak derleyip Release’e yüklemek mümkündür.
+GitHub Actions repo sırlarına `ANDROID_KEYSTORE_B64` (PKCS#12 dosyasının Base64 içeriği) ve `ANDROID_KEYSTORE_PASSWORD` eklenir. Anahtar dosyası ve parolası depo dışında yedeklenir. Bu sırlar bulunmadığında imzalı paketler yerelde hazırlanabilir. Paketler, `SHA256SUMS` ve derlenen etiketin commit kimliğini içeren `source-sha.txt` ile `release-staging/vX.Y.Z` dalına konur. `Publish Kolpamania` işi `main` üzerinden `use_staged_packages` seçeneğiyle çalıştırılır.
 
 Repo ayarlarında **Settings → Pages → Build and deployment → Source → GitHub Actions** seçilir. Bir sürümü yeniden dağıtmak veya geri dönmek için `Publish Kolpamania` işini `main` üzerinden mevcut sürüm etiketi ve `pages_only` seçeneğiyle çalıştır. İş, yayımlanmış Web ZIP paketini özetini kontrol ederek kullanır.
 

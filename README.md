@@ -2,7 +2,14 @@
 
 Kolpamania, kurgusal iddiaları kanıtlarla karşılaştırdığın Türkçe bir dedektiflik oyunu. İddiayı oku, üç kanıt kartını incele ve **Tutarlı** ya da **Kolpa** kararını ver. Kolpa diyorsan çelişen kanıtı seç. Her dosya sonunda kararın gerekçesini görürsün.
 
-**[Sürümleri indir](https://github.com/kaansavukduran/kolpamania/releases)**
+**[Son sürümü indir](https://github.com/kaansavukduran/kolpamania/releases/latest)**
+
+![Kolpamania ana menüsü ve oyun modları](docs/kolpamania.png)
+
+## Oyun modları
+
+- **Kolpa Avcısı.** Kurgusal arşivdeki 12 vakayı tek başına oyna. Her doğru karar bir puan kazandırır. Vaka sırası yeni oyunda değişir.
+- **Yerel düello.** Kolpacı kanıtları okuyup bir iddia seçer ve cihazı Avcıya verir. Avcı doğru karar verirse bir puan alır. Yanlış karar Kolpacıya puan kazandırır. Her oyuncu iki rolü de üçer kez oynar.
 
 ## Paketler
 

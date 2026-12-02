@@ -13,6 +13,7 @@ func _initialize() -> void:
 func run() -> void:
 	test_cases()
 	await test_solo()
+	await test_duel()
 	if failures == 0:
 		print("Kolpamania tests passed")
 	quit(1 if failures else 0)
@@ -50,29 +51,80 @@ func test_solo() -> void:
 	root.add_child(game)
 	await process_frame
 	press(game, "StartSolo")
-	press(game, "Accuse")
-	press(game, "Clue1")
-	check(game.solo_score == 0, "Wrong clue must earn no points")
-	press(game, "Advance")
-	press(game, "Consistent")
-	check(game.solo_score == 1, "Correct consistent verdict must earn a point")
-	press(game, "Advance")
+	var deliberately_wrong := false
 	while game.case_index < game.cases.size():
 		var answer: int = game.cases[game.case_index].contradiction
-		if answer == -1:
-			press(game, "Consistent")
-		else:
+		if answer >= 0 and not deliberately_wrong:
 			press(game, "Accuse")
-			press(game, "Clue%d" % answer)
+			var previous_score: int = game.solo_score
+			press(game, "Clue%d" % ((answer + 1) % 3))
+			check(game.solo_score == previous_score, "Wrong clue must earn no points")
+			deliberately_wrong = true
+		else:
+			answer_case(game, answer)
 		press(game, "Advance")
 		if failures:
 			break
-	check(game.progress.best_solo >= game.cases.size() - 1, "The final score should persist")
+	check(game.solo_score == game.cases.size() - 1, "Only a correct verdict should earn a point")
+	check(game.progress.best_solo >= game.solo_score, "The final score should persist")
 	var restored := preload("res://scripts/progress.gd").new()
 	restored.load_from_disk()
 	check(restored.best_solo == game.progress.best_solo, "A fresh session should load the same best score")
 	game.queue_free()
 	await process_frame
+
+
+func test_duel() -> void:
+	var game := GAME.instantiate()
+	root.add_child(game)
+	await process_frame
+	press(game, "StartDuel")
+	var liar_count: Array[int] = [0, 0]
+	var expected: Array[int] = [0, 0]
+	for index in 6:
+		var liar: int = game.duel.liar
+		liar_count[liar] += 1
+		var case_file: Dictionary = game.duel.deck[index]
+		var alternative := index % 2 == 0
+		var chosen: Dictionary = case_file.alternative if alternative else case_file
+		var answer: int = chosen.contradiction
+		check((int(case_file.alternative.contradiction) == -1) != (int(case_file.contradiction) == -1), "Duel claims must have opposite verdicts")
+		press(game, "AlternativeClaim" if alternative else "FirstClaim")
+		check(not rendered_text(game.screen).contains(chosen.claim), "The handoff screen must hide the claim")
+		press(game, "AcceptHandoff")
+		check(rendered_text(game.screen).contains(chosen.claim), "The hunter must see the chosen claim")
+		var hunter_correct := index < 4
+		if hunter_correct:
+			answer_case(game, answer)
+		elif answer == -1:
+			press(game, "Accuse")
+			press(game, "Clue0")
+		else:
+			press(game, "Consistent")
+		expected[1 - liar if hunter_correct else liar] += 1
+		check(game.duel.scores == expected, "Award a point to the round winner")
+		press(game, "Advance")
+	check(liar_count == [3, 3], "Both players must play Kolpacı three times")
+	check(rendered_text(game.screen).contains("DÜELLO TAMAMLANDI"), "The duel must end after six rounds")
+	game.queue_free()
+	await process_frame
+
+
+func answer_case(game: Node, answer: int) -> void:
+	if answer == -1:
+		press(game, "Consistent")
+	else:
+		press(game, "Accuse")
+		press(game, "Clue%d" % answer)
+
+
+func rendered_text(node: Node) -> String:
+	var words := ""
+	if node is Label:
+		words = node.text
+	for child in node.get_children():
+		words += rendered_text(child)
+	return words
 
 
 func press(game: Node, button_name: String) -> void:
