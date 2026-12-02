@@ -61,17 +61,23 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
     steps:
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platform-tools build-tools;35.0.1'
       - name: Verify Android packages
         run: |
           gh release download "$TAG" --pattern '*-android.apk' --pattern SHA256SUMS
           grep -- '-android.apk$' SHA256SUMS | sha256sum --check -
-          sdkmanager --install 'build-tools;35.0.1'
           "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify "Kolpamania-$TAG-android.apk"
           if [[ "$TAG" != v0.2.0 ]]; then
             gh release download v0.2.0 --pattern '*-android.apk'
           fi
           sudo setfacl -m "u:$USER:rw" /dev/kvm
-      - uses: ReactiveCircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 35
           target: google_apis
@@ -80,8 +86,9 @@ jobs:
           script: >-
             set -e;
             app=io.github.kaansavukduran.kolpamania;
-            if [[ "$TAG" != v0.2.0 ]]; then adb install Kolpamania-v0.2.0-android.apk; fi;
+            if [ "$TAG" != v0.2.0 ]; then adb install Kolpamania-v0.2.0-android.apk; fi;
             adb install -r "Kolpamania-$TAG-android.apk";
             adb shell cmd connectivity airplane-mode enable;
-            adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1;
+            test "$(adb shell settings get global airplane_mode_on)" = 1;
+            adb shell am start -W -n "$app/com.godot.game.GodotAppLauncher";
             adb shell pidof "$app"

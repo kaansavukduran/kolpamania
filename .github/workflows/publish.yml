@@ -41,24 +41,44 @@ jobs:
           git merge-base --is-ancestor HEAD origin/main
           test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$(git rev-parse HEAD)"
           grep -Fx "config/version=\"${TAG#v}\"" project.godot
-      - if: ${{ !inputs.pages_only && !inputs.use_staged_packages }}
+      - name: Select package source
+        id: package-source
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          REQUEST_STAGING: ${{ inputs.use_staged_packages }}
+        run: |
+          if [[ "$REQUEST_STAGING" == true ]] ||
+            git ls-remote --exit-code origin "refs/heads/release-staging/$TAG" >/dev/null; then
+            echo 'staged=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'staged=false' >> "$GITHUB_OUTPUT"
+          fi
+      - if: ${{ !inputs.pages_only && steps.package-source.outputs.staged != 'true' }}
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
             ~/.local/bin/godot
             ~/.local/share/godot/export_templates/4.7.2.stable
           key: godot-4.7.2-stable-linux-x64-templates-v1
-      - if: ${{ !inputs.pages_only && !inputs.use_staged_packages }}
+      - if: ${{ !inputs.pages_only && steps.package-source.outputs.staged != 'true' }}
         run: scripts/setup-godot.sh
       - name: Build first Web release
-        if: ${{ !inputs.pages_only && !inputs.use_staged_packages && (inputs.tag || github.ref_name) == 'v0.1.0' }}
+        if: ${{ !inputs.pages_only && steps.package-source.outputs.staged != 'true' && (inputs.tag || github.ref_name) == 'v0.1.0' }}
         run: GODOT_BIN="$HOME/.local/bin/godot" scripts/build-release.sh web
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: ${{ !inputs.pages_only && steps.package-source.outputs.staged != 'true' && (inputs.tag || github.ref_name) != 'v0.1.0' }}
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        if: ${{ !inputs.pages_only && steps.package-source.outputs.staged != 'true' && (inputs.tag || github.ref_name) != 'v0.1.0' }}
+        with:
+          packages: 'platform-tools build-tools;35.0.1'
       - name: Prepare desktop and Android tools
-        if: ${{ !inputs.pages_only && !inputs.use_staged_packages && (inputs.tag || github.ref_name) != 'v0.1.0' }}
+        if: ${{ !inputs.pages_only && steps.package-source.outputs.staged != 'true' && (inputs.tag || github.ref_name) != 'v0.1.0' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y nsis
-          sdkmanager --install 'platform-tools' 'build-tools;35.0.1'
           scripts/setup-android.sh
           curl --fail --location --silent --show-error --retry 3 \
             https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage \
@@ -73,7 +93,7 @@ jobs:
           )
           chmod +x "$RUNNER_TEMP/appimagetool"
       - name: Build signed and native release packages
-        if: ${{ !inputs.pages_only && !inputs.use_staged_packages && (inputs.tag || github.ref_name) != 'v0.1.0' }}
+        if: ${{ !inputs.pages_only && steps.package-source.outputs.staged != 'true' && (inputs.tag || github.ref_name) != 'v0.1.0' }}
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -91,9 +111,9 @@ jobs:
           GODOT_BIN="$HOME/.local/bin/godot" GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$keystore" \
             scripts/build-release.sh all
       - name: Import and verify packages built from this tag
-        if: ${{ inputs.use_staged_packages && !inputs.pages_only }}
+        if: ${{ steps.package-source.outputs.staged == 'true' && !inputs.pages_only }}
         env:
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           git fetch origin "refs/heads/release-staging/$TAG"
           staged="$(git rev-parse FETCH_HEAD)"
