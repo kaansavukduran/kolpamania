@@ -1,0 +1,87 @@
+name: Verify native releases
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Yayımlanmış sürüm etiketi'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: ${{ (inputs.tag || github.event.release.tag_name) != 'v0.1.0' }}
+    runs-on: windows-2025
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Check Windows packages in a clean environment
+        shell: pwsh
+        run: |
+          gh release download $env:TAG --pattern '*-windows-*' --pattern SHA256SUMS
+          if ($LASTEXITCODE -ne 0) { throw 'Could not download Windows packages' }
+          $prefix = "Kolpamania-$env:TAG-windows-x64"
+          $portable = "$prefix-portable.zip"
+          $installer = "$prefix-setup.exe"
+          $sums = Get-Content SHA256SUMS
+          foreach ($file in @($portable, $installer)) {
+            $sum = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+            if ($sums -notcontains "$sum  $file") { throw "Invalid checksum for $file" }
+          }
+
+          function Invoke-GameCheck($Exe, $Arguments) {
+            $process = Start-Process -FilePath $Exe -ArgumentList $Arguments -PassThru
+            if (!$process.WaitForExit(60000)) {
+              $process.Kill()
+              throw "$Exe timed out"
+            }
+            if ($process.ExitCode -ne 0) { throw "$Exe exited with code $($process.ExitCode)" }
+          }
+
+          $portableDir = Join-Path $env:RUNNER_TEMP 'Kolpamania-portable'
+          $installDir = Join-Path $env:RUNNER_TEMP 'Kolpamania-install'
+          Expand-Archive $portable $portableDir
+          Invoke-GameCheck (Join-Path $portableDir 'Kolpamania.exe') @('--headless', '--quit-after', '10')
+          Invoke-GameCheck (Join-Path $PWD.Path $installer) @('/S', "/D=$installDir")
+          Invoke-GameCheck (Join-Path $installDir 'Kolpamania.exe') @('--headless', '--quit-after', '10')
+          Invoke-GameCheck (Join-Path $installDir 'Uninstall.exe') @('/S', "_?=$installDir")
+          if (Test-Path (Join-Path $installDir 'Kolpamania.exe')) { throw 'Uninstall left the game installed' }
+
+  android:
+    if: ${{ (inputs.tag || github.event.release.tag_name) != 'v0.1.0' }}
+    runs-on: ubuntu-24.04
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Verify Android packages
+        run: |
+          gh release download "$TAG" --pattern '*-android.apk' --pattern SHA256SUMS
+          grep -- '-android.apk$' SHA256SUMS | sha256sum --check -
+          sdkmanager --install 'build-tools;35.0.1'
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify "Kolpamania-$TAG-android.apk"
+          if [[ "$TAG" != v0.2.0 ]]; then
+            gh release download v0.2.0 --pattern '*-android.apk'
+          fi
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+      - uses: ReactiveCircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: >-
+            set -e;
+            app=io.github.kaansavukduran.kolpamania;
+            if [[ "$TAG" != v0.2.0 ]]; then adb install Kolpamania-v0.2.0-android.apk; fi;
+            adb install -r "Kolpamania-$TAG-android.apk";
+            adb shell cmd connectivity airplane-mode enable;
+            adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1;
+            adb shell pidof "$app"
