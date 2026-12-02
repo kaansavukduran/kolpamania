@@ -20,5 +20,6 @@ jobs:
             ~/.local/bin/godot
             ~/.local/share/godot/export_templates/4.7.2.stable
           key: godot-4.7.2-stable-linux-x64-templates-v1
+      - run: node --test tests/service_worker.test.cjs
       - run: scripts/setup-godot.sh
       - run: GODOT_BIN="$HOME/.local/bin/godot" scripts/build-release.sh web

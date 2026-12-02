@@ -31,7 +31,7 @@ GitHub Releases’deki `-web.zip` paketini aç. Paketin içinden şu komutla yer
 python3 -m http.server 8088
 ```
 
-Web sürümü ilk açılışta oyun dosyalarını tarayıcıya kaydeder. Önbellek tamamlandığında tarayıcıda çevrimdışı yeniden açılabilir. En iyi skor kullandığın cihazda saklanır.
+Web sürümü ilk açılışta oyun dosyalarını tarayıcıya kaydeder. Önbellek tamamlandığında tarayıcıda çevrimdışı yeniden açılabilir. Yeni sürüme geçerken oyunun açık sekmelerini kapatıp yeniden aç. En iyi skor tarayıcıda saklanır.
 
 ## Geliştirme
 

@@ -6,7 +6,8 @@ const cachedFiles = new Set(files);
 const index = new URL('index.html', scope).href;
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(files)));
+    const requests = files.map((file) => new Request(file, {cache: 'no-cache'}));
+    event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(requests)));
 });
 
 self.addEventListener('activate', (event) => {
