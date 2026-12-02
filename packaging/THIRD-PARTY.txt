@@ -1,0 +1,6 @@
+Kolpamania runs on Godot Engine (MIT).
+Licence and third-party notices: https://godotengine.org/license/
+Source licences: https://github.com/godotengine/godot/tree/4.7.2-stable
+
+Open Sans and DejaVu Serif are distributed under their original licences.
+Their full notices are included below.

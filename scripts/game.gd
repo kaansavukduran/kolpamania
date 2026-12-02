@@ -67,7 +67,8 @@ func _build_frame() -> void:
 	var brand := _label(masthead, "KOLPAMANIA", 19, Style.PAPER)
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var version: String = ProjectSettings.get_setting("application/config/version")
-	_label(masthead, "v" + version, 15, Style.MUTED)
+	var version_label := _label(masthead, "v" + version, 15, Style.MUTED)
+	version_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 
 	screen = VBoxContainer.new()
 	screen.add_theme_constant_override("separation", 16)
