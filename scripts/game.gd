@@ -4,6 +4,7 @@ const CaseBook := preload("res://scripts/case_book.gd")
 const Progress := preload("res://scripts/progress.gd")
 const Style := preload("res://scripts/archive_style.gd")
 const ICON := preload("res://assets/icon.png")
+const DESK := preload("res://assets/archive-desk.webp")
 
 var cases: Array
 var progress := Progress.new()
@@ -12,6 +13,7 @@ var solo_score: int = 0
 var scroll: ScrollContainer
 var column: VBoxContainer
 var screen: VBoxContainer
+var hero_layout: BoxContainer
 
 
 func _ready() -> void:
@@ -74,6 +76,8 @@ func _build_frame() -> void:
 
 func _fit_column() -> void:
 	column.custom_minimum_size.x = minf(840.0, maxf(0.0, size.x - 64.0))
+	if is_instance_valid(hero_layout) and hero_layout.is_inside_tree():
+		hero_layout.vertical = size.x < 685.0
 
 
 func _clear_screen() -> void:
@@ -119,10 +123,26 @@ func _panel(parent: Container, fill: Color, stroke: Color, inset := 17) -> VBoxC
 
 func show_menu() -> void:
 	_clear_screen()
-	var hero := _panel(screen, Style.PANEL, Style.PANEL_BORDER, 24)
-	_label(hero, "VAKA ARŞİVİ", 16, Style.AMBER)
-	_label(hero, "Kolpa Avcısı", 45, Style.PAPER, true)
-	_label(hero, "İddiayı oku, kanıtları incele. Bir kolpa varsa hangi ayrıntının onu ele verdiğini göster.", 22, Style.MUTED)
+	var hero := _panel(screen, Style.PANEL, Style.PANEL_BORDER, 22)
+	hero_layout = BoxContainer.new()
+	hero_layout.add_theme_constant_override("separation", 20)
+	hero.add_child(hero_layout)
+	var introduction := VBoxContainer.new()
+	introduction.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	introduction.add_theme_constant_override("separation", 8)
+	hero_layout.add_child(introduction)
+	_label(introduction, "VAKA ARŞİVİ", 16, Style.AMBER)
+	_label(introduction, "Kolpa Avcısı", 42, Style.PAPER, true)
+	_label(introduction, "Kanıtları incele. Bir kolpa varsa hangi ayrıntının onu ele verdiğini göster.", 21, Style.MUTED)
+	var artwork := TextureRect.new()
+	artwork.texture = DESK
+	artwork.custom_minimum_size.y = 174.0
+	artwork.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hero_layout.add_child(artwork)
+	_fit_column()
 	var solo := _panel(screen, Style.PANEL, Style.PANEL_BORDER)
 	_label(solo, "Tek kişilik soruşturma", 24, Style.PAPER, true)
 	_label(solo, "%d vaka  ·  En iyi skor %d" % [cases.size(), progress.best_solo], 17, Style.MUTED)
