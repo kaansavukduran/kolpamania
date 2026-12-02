@@ -4,6 +4,18 @@ Kolpamania, kurgusal iddiaları kanıtlarla karşılaştırdığın Türkçe bir
 
 **[Sürümleri indir](https://github.com/kaansavukduran/kolpamania/releases)**
 
+## Paketler
+
+| Platform | Paket | Açma |
+|---|---|---|
+| Android 7+ | İmzalı `-android.apk` | APK’yı telefona yükle. |
+| Windows x64 | `-windows-x64-setup.exe` | Kullanıcı hesabına kur. |
+| Windows x64 portable | `-windows-x64-portable.zip` | ZIP’i aç ve yanındaki `.pck` dosyasıyla birlikte `Kolpamania.exe`yi çalıştır. |
+| Linux x64 | `-linux-x64.AppImage` | `chmod +x` ile çalıştırma izni ver ve aç. |
+| Linux x64 arşiv | `-linux-x64.tar.gz` | Arşivi aç ve `Kolpamania.x86_64` dosyasını çalıştır. |
+
+Paketler indirildikten sonra oyun çevrimdışı çalışır. Windows paketleri kod imzası taşımıyor. Sürümdeki dosyaların SHA-256 özetlerini `SHA256SUMS` ile denetleyebilirsin.
+
 ## Web
 
 GitHub Releases’deki `-web.zip` paketini aç. Paketin içinden şu komutla yerel sunucuyu başlat ve tarayıcıda `http://localhost:8088` adresine git.
