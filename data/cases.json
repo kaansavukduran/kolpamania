@@ -76,5 +76,113 @@
     ],
     "contradiction": -1,
     "explanation": "Teslim defteri saati, kişiyi, etiketi ve programı doğruluyor."
+  },
+  {
+    "id": "baski-makinesi",
+    "title": "Baskı Makinesi",
+    "place": "Mahalle Matbaası",
+    "claim": "Zeynep, afişleri cumartesi saat 15.00’te A makinesinde bastığını söylüyor.",
+    "clues": [
+      ["Makine sayacı", "Cumartesi 14.55–15.10 · A makinesi · 36 afiş."],
+      ["Teslim fişi", "Zeynep o gün 36 afiş teslim etti."],
+      ["Bakım raporu", "B makinesinin motoru cumartesi boyunca söküktü."]
+    ],
+    "contradiction": -1,
+    "explanation": "Sayaç afişlerin o saat aralığında A makinesinden çıktığını gösteriyor ve teslim fişi adedi destekliyor.",
+    "alternative": {
+      "claim": "Zeynep, afişleri cumartesi saat 15.00’te B makinesinde bastığını söylüyor.",
+      "contradiction": 2,
+      "explanation": "B makinesinin motoru cumartesi boyunca söküktü."
+    }
+  },
+  {
+    "id": "buzlu-pencere",
+    "title": "Buzlu Pencere",
+    "place": "Gözlemevi",
+    "claim": "Kerem, misafir terasından salı günü 06.00’da ilk gözlemi yaptığını söylüyor.",
+    "clues": [
+      ["Personel girişi", "Kerem salı 05.44’te ana binaya giriş yaptı."],
+      ["Teras anahtarı", "Misafir terasının kilidi salı 07.30’a kadar açılmadı."],
+      ["Gözlem defteri", "Salı 06.00 · Kerem · kubbe odası."]
+    ],
+    "contradiction": 1,
+    "explanation": "Terasa 06.00’da girilemezdi. İlk gözlem kubbe odasında kayıtlı.",
+    "alternative": {
+      "claim": "Kerem, kubbe odasından salı günü 06.00’da ilk gözlemi yaptığını söylüyor.",
+      "contradiction": -1,
+      "explanation": "Gözlem defterinde Kerem’in saati, konumu ve gözlem sırası uyuşuyor."
+    }
+  },
+  {
+    "id": "mavi-etiket",
+    "title": "Mavi Etiket",
+    "place": "Kargo Merkezi",
+    "claim": "Nehir, 418 numaralı paketin mavi etiketle kuzey aracına yüklendiğini söylüyor.",
+    "clues": [
+      ["Yükleme kaydı", "Paket 418, kuzey aracına mavi etiketle okutuldu."],
+      ["Paket notu", "418 numaralı paket iki kilogramdı."],
+      ["Araç çıkışı", "Kuzey aracı saat 16.45’te ayrıldı."]
+    ],
+    "contradiction": -1,
+    "explanation": "Yükleme kaydı mavi etiketi, paket numarasını ve aracı doğruluyor.",
+    "alternative": {
+      "claim": "Nehir, 418 numaralı paketin sarı etiketle kuzey aracına yüklendiğini söylüyor.",
+      "contradiction": 0,
+      "explanation": "418 numaralı paketin okutulan etiketi maviydi."
+    }
+  },
+  {
+    "id": "sahne-alti",
+    "title": "Sahne Altı",
+    "place": "Tiyatro",
+    "claim": "Baran, yükselen platformun pazar matinesinde elektrik motoruyla hareket ettiğini söylüyor.",
+    "clues": [
+      ["Kostüm fişi", "Baran pazar günü 12.40’ta kostümünü aldı."],
+      ["Seyirci notu", "Matinede platform finalde yavaşça yükseldi."],
+      ["Teknik tutanak", "Motor matine öncesi söküldü. Platform gösteri boyunca el vinciyle hareket ettirildi."]
+    ],
+    "contradiction": 2,
+    "explanation": "Motor sahneye takılı değildi. Platformu el vinci kaldırdı.",
+    "alternative": {
+      "claim": "Baran, yükselen platformun pazar matinesinde el vinciyle hareket ettiğini söylüyor.",
+      "contradiction": -1,
+      "explanation": "Teknik tutanak matinede el vinci kullanıldığını doğruluyor."
+    }
+  },
+  {
+    "id": "kirmizi-mont",
+    "title": "Kırmızı Mont",
+    "place": "Kayıp Eşya Bürosu",
+    "claim": "Aslı, kırmızı montunu perşembe günü 12 numaralı dolaptan teslim aldığını söylüyor.",
+    "clues": [
+      ["Teslim kaydı", "Aslı · kırmızı mont · dolap 12 · perşembe 17.38."],
+      ["Buluntu tutanağı", "Kırmızı mont çarşamba yağmurdan sonra bulundu."],
+      ["Dolap envanteri", "Dolaplar her gün kapanışta kontrol ediliyor."]
+    ],
+    "contradiction": -1,
+    "explanation": "Teslim kaydındaki kişi, eşya, gün ve dolap numarası iddiayla uyuşuyor.",
+    "alternative": {
+      "claim": "Aslı, kırmızı montunu perşembe günü 21 numaralı dolaptan teslim aldığını söylüyor.",
+      "contradiction": 0,
+      "explanation": "Teslim kaydına göre mont 12 numaralı dolaptan alındı."
+    }
+  },
+  {
+    "id": "son-sayfa",
+    "title": "Son Sayfa",
+    "place": "Kent Kütüphanesi",
+    "claim": "Can, Kıyı Atlası’nı cumartesi ödünç alıp eve götürdüğünü söylüyor.",
+    "clues": [
+      ["Giriş kaydı", "Can cumartesi 11.22’de içerideydi."],
+      ["Eser kartı", "Kıyı Atlası tek nüsha. Salondaki standından çıkarılmaz ve ödünç verilmez."],
+      ["Okuma kaydı", "Can cumartesi atlası okuma salonunda yarım saat inceledi."]
+    ],
+    "contradiction": 1,
+    "explanation": "Atlas salonda incelenebilirdi, ancak eser kartına göre ödünç verilemezdi.",
+    "alternative": {
+      "claim": "Can, Kıyı Atlası’nı cumartesi okuma salonunda yarım saat incelediğini söylüyor.",
+      "contradiction": -1,
+      "explanation": "Okuma kaydı atlasın o gün yarım saat incelendiğini doğruluyor."
+    }
   }
 ]
