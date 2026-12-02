@@ -1,0 +1,80 @@
+[
+  {
+    "id": "son-sefer",
+    "title": "Son Sefer",
+    "place": "İskele",
+    "claim": "Mira, salı günü son vapura 22.10’da bindiğini söylüyor.",
+    "clues": [
+      ["İşletme çizelgesi", "Salı günü son vapur 21.40’ta kalktı. Ek sefer yapılmadı."],
+      ["Bilet fişi", "Mira’nın kartına o gün 18.00’de bakiye yüklendi."],
+      ["Hava notu", "İskelede akşam boyunca hafif rüzgâr vardı."]
+    ],
+    "contradiction": 0,
+    "explanation": "O akşam 22.10’da sefer yoktu. Kartına bakiye yüklemesi vapura bindiğini göstermez."
+  },
+  {
+    "id": "gise-defteri",
+    "title": "Gişe Defteri",
+    "place": "Rüya Sineması",
+    "claim": "Deniz, cuma günkü 19.00 gösterimine pencere gişesinden bilet aldığını söylüyor.",
+    "clues": [
+      ["Program", "19.00 gösterimi cuma günü planlandığı gibi başladı."],
+      ["Satış kaydı", "Deniz’in adına 18.42’de pencere gişesinden bir bilet kesildi."],
+      ["Fuaye kaydı", "Fuayedeki mısır tezgâhı o akşam kapalıydı."]
+    ],
+    "contradiction": -1,
+    "explanation": "Gişe kaydı Deniz’in anlattığı satış biçimini ve gösterim saatini destekliyor. Tezgâhın durumu biletle ilgili değil."
+  },
+  {
+    "id": "muhur",
+    "title": "Kırık Mühür",
+    "place": "Müze Arşivi",
+    "claim": "Ece, kasadaki mühürlü zarfı pazartesi akşamı açıp içindeki mektubu okuduğunu söylüyor.",
+    "clues": [
+      ["Vardiya listesi", "Ece pazartesi günü arşiv vardiyasındaydı."],
+      ["Envanter", "Zarf pazartesi sabahı kasaya yerleştirildi."],
+      ["Mühür tutanağı", "Tek kullanımlık mühür salı 09.00’da sağlamdı. Zarf o anda ilk kez açıldı."]
+    ],
+    "contradiction": 2,
+    "explanation": "Zarfın pazartesi açılmış olması, salı sabahı tek kullanımlık mührün sağlam bulunmasıyla çelişiyor."
+  },
+  {
+    "id": "golge-saat",
+    "title": "Gölge Saat",
+    "place": "Kent Meydanı",
+    "claim": "Arda, meydan saatinin çarşamba günü öğle arasında çalışmadığını söylüyor.",
+    "clues": [
+      ["Bakım raporu", "Saat çarşamba 11.50–13.20 arasında dişli değişimi için durduruldu."],
+      ["Meydan ilanı", "Bando provası perşembe günü saat 16.00’da yapılacak."],
+      ["Nöbet çizelgesi", "Arda çarşamba 12.00–13.00 arasında meydandaydı."]
+    ],
+    "contradiction": -1,
+    "explanation": "Bakım aralığı öğle arasını kapsıyor ve nöbet çizelgesi Arda’yı o sırada meydana yerleştiriyor."
+  },
+  {
+    "id": "cam-sera",
+    "title": "Cam Sera",
+    "place": "Botanik Bahçesi",
+    "claim": "Ada, pazar günü seranın kuzey kapısından içeri tek başına girdiğini söylüyor.",
+    "clues": [
+      ["Bilet", "Ada’nın pazar günü bahçeye girmek için geçerli bileti vardı."],
+      ["Kapı kaydı", "Kuzey kapısı pazar boyunca sökülmüş kilit nedeniyle metal bariyerle kapatıldı."],
+      ["Sulama saati", "Otomatik sulama pazar günü saat 11.30’da başladı."]
+    ],
+    "contradiction": 1,
+    "explanation": "Ada bahçeye girebilirdi, ancak kayda göre seranın kuzey girişinden o gün geçilemezdi."
+  },
+  {
+    "id": "gece-bandı",
+    "title": "Gece Bandı",
+    "place": "Radyo Stüdyosu",
+    "claim": "Selin, gece haberleri için kırmızı etiketli bandı perşembe 23.00’te teslim ettiğini söylüyor.",
+    "clues": [
+      ["Vardiya panosu", "Selin perşembe gecesi stüdyo görevindeydi."],
+      ["Ekipman notu", "Mavi etiketli bant cuma sabahı depoya kaldırıldı."],
+      ["Teslim defteri", "Perşembe 23.00 · Selin · kırmızı etiket · gece haberleri."]
+    ],
+    "contradiction": -1,
+    "explanation": "Teslim defteri saati, kişiyi, etiketi ve programı doğruluyor."
+  }
+]
