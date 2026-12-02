@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kolpamania
+Comment=Türkçe dedektiflik oyunu
+Exec=Kolpamania.x86_64
+Icon=kolpamania
+Categories=Game;LogicGame;
+Terminal=false
